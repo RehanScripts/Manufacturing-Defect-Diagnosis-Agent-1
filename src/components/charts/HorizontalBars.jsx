@@ -1,4 +1,5 @@
-export default function HorizontalBars({ data, unitLabel = "" }) {
+export default function HorizontalBars({ data, empty }) {
+  if (!data.length) return <p className="py-8 text-center text-[12px] text-muted-foreground">{empty}</p>;
   const max = Math.max(...data.map((item) => item.value), 1);
 
   return (
@@ -9,7 +10,6 @@ export default function HorizontalBars({ data, unitLabel = "" }) {
             <span className="truncate text-[11.5px] text-muted-foreground">{item.name}</span>
             <span className="num text-[11.5px] font-semibold text-foreground">
               {item.value}
-              {unitLabel}
             </span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">

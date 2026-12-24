@@ -4,25 +4,28 @@ import {
   BookOpen,
   ClipboardCheck,
   Database,
+  Factory,
   FilePlus2,
   FolderSearch,
+  Gauge,
   LayoutDashboard,
   ScrollText,
   ShieldCheck,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { NAV_ITEMS, FACILITY } from "@/lib/mockData";
+import { FACILITY } from "@/sim/spec";
 
-const ICONS = {
-  LayoutDashboard,
-  FolderSearch,
-  FilePlus2,
-  Database,
-  ClipboardCheck,
-  Activity,
-  BookOpen,
-  ScrollText,
-};
+const NAV_ITEMS = [
+  { label: "Overview", to: "/", icon: LayoutDashboard },
+  { label: "Production Line", to: "/production", icon: Factory },
+  { label: "Investigation Cases", to: "/cases", icon: FolderSearch },
+  { label: "New Investigation", to: "/new", icon: FilePlus2 },
+  { label: "Evidence Repository", to: "/evidence", icon: Database },
+  { label: "Corrective Actions", to: "/actions", icon: ClipboardCheck },
+  { label: "Quality Monitoring", to: "/monitoring", icon: Activity },
+  { label: "Agent Evaluation", to: "/evaluation", icon: Gauge },
+  { label: "Knowledge Base", to: "/knowledge", icon: BookOpen },
+  { label: "Audit Trail", to: "/audit", icon: ScrollText },
+];
 
 export default function Sidebar({ onNavigate }) {
   return (
@@ -50,7 +53,7 @@ export default function Sidebar({ onNavigate }) {
 
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
         {NAV_ITEMS.map((item) => {
-          const Icon = ICONS[item.icon];
+          const Icon = item.icon;
           return (
             <Link
               key={item.to}
@@ -77,8 +80,8 @@ export default function Sidebar({ onNavigate }) {
           </p>
         </div>
         <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#7E96B2]">
-          Agent output, evidence and metrology data in this prototype are mock data for
-          demonstration only.
+          Machines, batches and measurements are generated. The agent sees only what a real plant
+          would record.
         </p>
       </div>
     </div>

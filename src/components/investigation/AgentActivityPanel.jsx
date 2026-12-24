@@ -1,5 +1,5 @@
 import { Bot, CheckCircle2, Circle, Loader2, XCircle } from "lucide-react";
-import { useInvestigation } from "@/lib/investigationStore";
+import { useInvestigation } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const STATE_ICON = {
@@ -16,12 +16,15 @@ const STATE_STYLE = {
   failed: "text-red-600",
 };
 
-export default function AgentActivityPanel({ caseId, title = "Agent activity" }) {
+const STEPS_FOR = { vision: [2], evidence: [3], hypotheses: [4], check: [5], result: [6] };
+
+export default function AgentActivityPanel({ caseId, step }) {
   const { agent } = useInvestigation();
   const run = agent[caseId];
-  if (!run) return null;
+  // Finished work is only shown on the steps it belongs to.
+  if (!run || (run.done && !STEPS_FOR[run.kind].includes(step))) return null;
 
-  const completed = run.steps.filter((step) => step.state === "completed").length;
+  const completed = run.steps.filter((step) => step.state === "completed" || step.state === "failed").length;
   const pct = Math.round((completed / run.steps.length) * 100);
 
   return (
@@ -32,9 +35,9 @@ export default function AgentActivityPanel({ caseId, title = "Agent activity" })
             <Bot className="h-3.5 w-3.5" />
           </span>
           <div>
-            <p className="font-heading text-[12px] font-semibold text-[#0B2138]">{title}</p>
+            <p className="font-heading text-[12px] font-semibold text-[#0B2138]">{run.title}</p>
             <p className="text-[10px] text-muted-foreground">
-              Simulated processing · {completed}/{run.steps.length} steps
+              {completed} of {run.steps.length} steps
             </p>
           </div>
         </div>
@@ -68,10 +71,7 @@ export default function AgentActivityPanel({ caseId, title = "Agent activity" })
                   step.state === "failed" && "text-red-700"
                 )}
               >
-                {step.label}
-              </span>
-              <span className="ml-auto text-[9.5px] uppercase tracking-[0.06em] text-muted-foreground/70">
-                {step.state}
+                {step.state === "pending" ? "Waiting…" : step.state === "running" ? "Working…" : step.label}
               </span>
             </li>
           );

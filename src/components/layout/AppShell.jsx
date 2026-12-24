@@ -28,7 +28,7 @@ export default function AppShell({ children }) {
         </main>
         <footer className="border-t border-border px-4 py-4 sm:px-6 lg:px-8">
           <p className="text-[10.5px] text-muted-foreground">
-            Frontend prototype · Simulated AI investigation · Not for production disposition
+            Simulation · All machines, batches and measurements are generated · Not for real quality
             decisions
           </p>
         </footer>

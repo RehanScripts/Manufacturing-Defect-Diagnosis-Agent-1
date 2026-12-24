@@ -11,13 +11,13 @@ export const STEP_LABELS = [
   "Corrective Action",
 ];
 
-export default function InvestigationStepper({ stage, current, onSelect, escalated }) {
+export default function InvestigationStepper({ stage, closed, current, onSelect, escalated }) {
   return (
     <div className="panel p-2">
       <ol className="flex items-stretch gap-0.5 overflow-x-auto">
         {STEP_LABELS.map((label, index) => {
           const stepNumber = index + 1;
-          const completed = stepNumber < stage;
+          const completed = stepNumber < stage || closed;
           const active = stepNumber === current;
           const locked = stepNumber > stage;
           const failed = escalated && active;

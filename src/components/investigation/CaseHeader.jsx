@@ -17,7 +17,7 @@ function Meta({ label, value, icon: Icon }) {
   );
 }
 
-export default function CaseHeader({ item }) {
+export default function CaseHeader({ item, children }) {
   return (
     <div className="panel p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -25,6 +25,7 @@ export default function CaseHeader({ item }) {
           <div className="flex items-center gap-2">
             <Link
               to="/cases"
+              search={{}}
               className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-[#2563EB]"
             >
               <ArrowLeft className="h-3 w-3" /> Cases
@@ -49,12 +50,9 @@ export default function CaseHeader({ item }) {
             </span>
           </div>
         </div>
-        <div className="text-right">
-          <p className="text-[9.5px] uppercase tracking-[0.07em] text-muted-foreground">Last updated</p>
-          <p className="num text-[11.5px] font-medium text-foreground">
-            {formatDateTime(item.updatedAt)}
-          </p>
-          <p className="mt-1 text-[10.5px] text-muted-foreground">Opened {formatDateTime(item.createdAt)}</p>
+        <div className="sm:text-right">
+          {children}
+          <p className="mt-2 text-[10.5px] text-muted-foreground">Updated {formatDateTime(item.updatedAt)}</p>
         </div>
       </div>
 

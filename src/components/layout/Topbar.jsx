@@ -1,19 +1,25 @@
-import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Bell, Menu, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { FACILITY, CURRENT_USER, NOTIFICATIONS } from "@/lib/mockData";
+import { FACILITY } from "@/sim/spec";
+import { notificationsOf } from "@/sim/engine";
+import { useInvestigation } from "@/lib/store";
 import { formatDateTime, initials } from "@/lib/format";
 import ScenarioModal from "@/components/common/ScenarioModal";
+
+const CURRENT_USER = { name: "R. Deshmukh", role: "Quality Engineer" };
 
 export default function Topbar({ onOpenNav }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [scenarioOpen, setScenarioOpen] = useState(false);
-  const [notifications, setNotifications] = useState(NOTIFICATIONS);
-  const [read, setRead] = useState(false);
+  const [bellOpen, setBellOpen] = useState(false);
+  const { state, markNotificationsRead } = useInvestigation();
+  const notifications = useMemo(() => notificationsOf(state), [state]);
+  const unread = notifications.filter((n) => !state.readNotifications.includes(n.id)).length;
 
   const submit = (event) => {
     event.preventDefault();
@@ -52,14 +58,14 @@ export default function Topbar({ onOpenNav }) {
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search cases, batches, evidence…"
+              placeholder="Search cases, batches, machines…"
               className="h-9 pl-8 text-[12.5px]"
             />
           </div>
         </form>
 
         <span className="ml-auto rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-amber-700 lg:ml-0">
-          Demo mode
+          Simulation
         </span>
 
         <Button
@@ -69,15 +75,17 @@ export default function Topbar({ onOpenNav }) {
           onClick={() => setScenarioOpen(true)}
         >
           <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-          Load Demo Scenario
+          Load Scenario
         </Button>
 
-        <Popover>
+        <Popover open={bellOpen} onOpenChange={setBellOpen}>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
+            <Button variant="ghost" size="icon" className="relative" aria-label={`Notifications, ${unread} unread`}>
               <Bell className="h-[18px] w-[18px]" />
-              {!read && (
-                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#2563EB] ring-2 ring-white" />
+              {unread > 0 && (
+                <span className="num absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#2563EB] px-1 text-[9px] font-semibold text-white ring-2 ring-white">
+                  {unread}
+                </span>
               )}
             </Button>
           </PopoverTrigger>
@@ -86,30 +94,36 @@ export default function Topbar({ onOpenNav }) {
               <p className="font-heading text-[12.5px] font-semibold">Notifications</p>
               <button
                 type="button"
-                className="text-[11px] font-medium text-[#2563EB] hover:underline"
-                onClick={() => {
-                  setRead(true);
-                  setNotifications([]);
-                }}
+                className="text-[11px] font-medium text-[#2563EB] hover:underline disabled:opacity-40"
+                disabled={unread === 0}
+                onClick={() => markNotificationsRead(notifications.map((n) => n.id))}
               >
                 Mark all read
               </button>
             </div>
             {notifications.length === 0 ? (
               <p className="px-3 py-6 text-center text-[12px] text-muted-foreground">
-                You are all caught up.
+                Nothing is waiting for you.
               </p>
             ) : (
               <ul className="max-h-72 divide-y divide-border overflow-y-auto">
                 {notifications.map((item) => (
-                  <li key={item.id} className="px-3 py-2.5">
-                    <p className="text-[12.5px] font-medium text-foreground">{item.title}</p>
+                  <li key={item.id}>
+                    <Link
+                      {...(item.caseId ? { to: "/cases/$caseId", params: { caseId: item.caseId }, search: {} } : { to: "/production" })}
+                      onClick={() => setBellOpen(false)}
+                      className="block px-3 py-2.5 hover:bg-secondary/60"
+                    >
+                    <p className={`text-[12.5px] text-foreground ${state.readNotifications.includes(item.id) ? "" : "font-semibold"}`}>
+                      {item.title}
+                    </p>
                     <p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
                       {item.detail}
                     </p>
                     <p className="mt-1 text-[10.5px] text-muted-foreground/80">
                       {formatDateTime(item.at)}
                     </p>
+                    </Link>
                   </li>
                 ))}
               </ul>

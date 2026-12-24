@@ -1,40 +1,33 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { RotateCcw, Sparkles, ArrowRight } from "lucide-react";
+import { ArrowRight, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { SCENARIOS } from "@/lib/mockData";
-import { useInvestigation } from "@/lib/investigationStore";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import StatusBadge from "@/components/common/StatusBadge";
+import { SCENARIOS } from "@/sim/scenarios";
+import { useInvestigation } from "@/lib/store";
 
 export default function ScenarioModal({ open, onOpenChange }) {
-  const { loadScenario, resetDemo } = useInvestigation();
+  const { state, loadScenario, resetWorld } = useInvestigation();
   const navigate = useNavigate();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [seed, setSeed] = useState(state.seed);
 
   const handleLoad = (scenario) => {
-    const nextCase = loadScenario(scenario.id);
+    const caseId = loadScenario(scenario.id);
     onOpenChange(false);
-    if (nextCase) {
-      toast.success(`${scenario.code} loaded`, {
-        description: `${nextCase.id} · starting at step ${scenario.startStage}`,
-      });
-      navigate({ to: "/cases/$caseId", params: { caseId: nextCase.id } });
-    }
+    toast.success(`Scenario ${scenario.id} loaded`, { description: scenario.note });
+    navigate({ to: "/cases/$caseId", params: { caseId }, search: {} });
   };
 
   const handleReset = () => {
-    resetDemo();
+    resetWorld(seed.trim() || undefined);
     setConfirmReset(false);
     onOpenChange(false);
-    toast.success("Demo data restored", { description: "Locally created cases were cleared." });
+    toast.success("Simulation reset", { description: "Your own cases were cleared and the history was rebuilt." });
     navigate({ to: "/" });
   };
 
@@ -44,11 +37,10 @@ export default function ScenarioModal({ open, onOpenChange }) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-heading text-[18px] tracking-[-0.01em]">
             <Sparkles className="h-4 w-4 text-[#2563EB]" />
-            Load a demo scenario
+            Load a scenario
           </DialogTitle>
           <DialogDescription className="text-[13px] leading-relaxed">
-            Each scenario populates a complete investigation with evidence, hypotheses and
-            diagnostic state. Replay it from the beginning at any time.
+            Each one opens a fresh case with a hidden fault. Loading it again starts it from the beginning.
           </DialogDescription>
         </DialogHeader>
 
@@ -65,16 +57,11 @@ export default function ScenarioModal({ open, onOpenChange }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-heading text-[13px] font-semibold text-foreground">
-                    {scenario.title}
-                  </span>
+                  <span className="font-heading text-[13px] font-semibold text-foreground">{scenario.title}</span>
                   <StatusBadge value={scenario.severity} dot={false} />
                 </span>
                 <span className="mt-1 block text-[12px] leading-relaxed text-muted-foreground">
-                  {scenario.summary}
-                </span>
-                <span className="mt-1.5 block text-[11px] text-muted-foreground">
-                  {scenario.defect} · starts at step {scenario.startStage} · {scenario.note}
+                  {scenario.summary} {scenario.note}
                 </span>
               </span>
               <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-[#2563EB]" />
@@ -82,32 +69,34 @@ export default function ScenarioModal({ open, onOpenChange }) {
           ))}
         </div>
 
-        <div className="mt-3 flex flex-col gap-2 rounded-lg border border-dashed border-border bg-secondary/40 p-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-[12.5px] font-medium text-foreground">Reset demo</p>
-            <p className="text-[11.5px] text-muted-foreground">
-              Restores the seeded cases and clears everything created in this session.
-            </p>
-          </div>
-          {confirmReset ? (
-            <div className="flex shrink-0 items-center gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setConfirmReset(false)}>
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                className="bg-red-600 text-white hover:bg-red-700"
-                onClick={handleReset}
-              >
-                Reset everything
-              </Button>
+        <div className="mt-3 rounded-lg border border-dashed border-border bg-secondary/40 p-3">
+          <p className="text-[12.5px] font-medium text-foreground">Reset the simulation</p>
+          <p className="text-[11.5px] text-muted-foreground">
+            Deletes your cases and rebuilds the starting history. A different seed gives a different factory.
+          </p>
+          <div className="mt-2 flex flex-wrap items-end gap-2">
+            <div>
+              <Label htmlFor="world-seed" className="mb-1 block text-[10.5px] text-muted-foreground">
+                Seed
+              </Label>
+              <Input id="world-seed" value={seed} onChange={(event) => setSeed(event.target.value)} className="h-8 w-40 text-[12px] md:text-[12px]" />
             </div>
-          ) : (
-            <Button size="sm" variant="outline" onClick={() => setConfirmReset(true)}>
-              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              Reset Demo
-            </Button>
-          )}
+            {confirmReset ? (
+              <>
+                <Button size="sm" className="bg-red-600 text-white hover:bg-red-700" onClick={handleReset}>
+                  Delete my cases and reset
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setConfirmReset(false)}>
+                  Cancel
+                </Button>
+              </>
+            ) : (
+              <Button size="sm" variant="outline" onClick={() => setConfirmReset(true)}>
+                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                Reset
+              </Button>
+            )}
+          </div>
         </div>
       </DialogContent>
     </Dialog>

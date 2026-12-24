@@ -3,9 +3,12 @@ import { ArrowRight } from "lucide-react";
 import StatusBadge from "@/components/common/StatusBadge";
 import { formatDateTime } from "@/lib/format";
 
-function Confidence({ value }) {
+function Confidence({ top }) {
+  if (!top) return <span className="text-[11.5px] text-muted-foreground">Not scored yet</span>;
+  const value = top.confidence;
   return (
     <div className="flex items-center gap-2">
+      <span className="text-[12px] text-foreground">{top.name}</span>
       <div className="h-1.5 w-12 overflow-hidden rounded-full bg-secondary">
         <div
           className="h-full rounded-full bg-[#2563EB]"
@@ -19,8 +22,7 @@ function Confidence({ value }) {
 
 export default function ActiveInvestigationsTable({ cases, className }) {
   const rows = cases
-    .filter((item) => item.status !== "Draft")
-    .slice()
+    .filter((item) => !["Draft", "Closed"].includes(item.status))
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
     .slice(0, 6);
 
@@ -29,14 +31,15 @@ export default function ActiveInvestigationsTable({ cases, className }) {
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div>
           <h3 className="font-heading text-[13px] font-semibold tracking-[-0.01em] text-[#0B2138]">
-            Active Investigations
+            Open Investigations
           </h3>
           <p className="mt-0.5 text-[11px] text-muted-foreground">
-            Open cases across the facility, sorted by latest activity
+            Sorted by latest activity
           </p>
         </div>
         <Link
           to="/cases"
+          search={{}}
           className="hidden items-center gap-1 text-[11.5px] font-medium text-[#2563EB] hover:underline sm:flex"
         >
           All cases <ArrowRight className="h-3 w-3" />
@@ -44,20 +47,18 @@ export default function ActiveInvestigationsTable({ cases, className }) {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[980px] border-collapse text-left">
+        <table className="w-full min-w-[860px] border-collapse text-left">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
               {[
                 "Case ID",
-                "Component",
-                "Defect Type",
+                "Defect",
                 "Batch ID",
                 "Severity",
-                "AI Confidence",
+                "Leading cause",
                 "Status",
                 "Engineer",
                 "Last Updated",
-                "",
               ].map((heading) => (
                 <th
                   key={heading}
@@ -75,16 +76,11 @@ export default function ActiveInvestigationsTable({ cases, className }) {
                   <Link
                     to="/cases/$caseId"
                     params={{ caseId: item.id }}
+ search={{}}
                     className="num text-[12px] font-semibold text-[#2563EB] hover:underline"
                   >
                     {item.id}
                   </Link>
-                </td>
-                <td className="whitespace-nowrap px-4 py-2.5 text-[12px] text-foreground">
-                  {item.component}
-                  <span className="ml-1.5 text-[10.5px] text-muted-foreground">
-                    {item.componentId}
-                  </span>
                 </td>
                 <td className="whitespace-nowrap px-4 py-2.5 text-[12px] text-muted-foreground">
                   {item.defectCategory}
@@ -96,7 +92,7 @@ export default function ActiveInvestigationsTable({ cases, className }) {
                   <StatusBadge value={item.severity} />
                 </td>
                 <td className="whitespace-nowrap px-4 py-2.5">
-                  <Confidence value={item.vision?.confidence ?? item.diagnosis?.confidence ?? 0} />
+                  <Confidence top={item.hypotheses[0]} />
                 </td>
                 <td className="whitespace-nowrap px-4 py-2.5">
                   <StatusBadge value={item.status} />
@@ -107,21 +103,12 @@ export default function ActiveInvestigationsTable({ cases, className }) {
                 <td className="whitespace-nowrap px-4 py-2.5 text-[11px] text-muted-foreground">
                   {formatDateTime(item.updatedAt)}
                 </td>
-                <td className="whitespace-nowrap px-4 py-2.5 text-right">
-                  <Link
-                    to="/cases/$caseId"
-                    params={{ caseId: item.id }}
-                    className="inline-flex items-center gap-1 rounded-md border border-border bg-white px-2 py-1 text-[11.5px] font-medium text-[#12406F] transition-colors hover:border-[#BFD3F2] hover:bg-[#F1F6FD]"
-                  >
-                    View Case
-                  </Link>
-                </td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={10} className="px-4 py-8 text-center text-[12px] text-muted-foreground">
-                  No investigations yet. Start one from New Investigation.
+                <td colSpan={8} className="px-4 py-8 text-center text-[12px] text-muted-foreground">
+                  No open investigations.
                 </td>
               </tr>
             )}

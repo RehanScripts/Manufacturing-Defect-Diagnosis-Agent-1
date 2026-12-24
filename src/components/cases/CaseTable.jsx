@@ -52,6 +52,7 @@ export default function CaseTable({ rows, sortKey, sortDir, onSort }) {
                 <Link
                   to="/cases/$caseId"
                   params={{ caseId: item.id }}
+ search={{}}
                   className="num text-[12px] font-semibold text-[#2563EB] hover:underline"
                 >
                   {item.id}
@@ -70,10 +71,10 @@ export default function CaseTable({ rows, sortKey, sortDir, onSort }) {
                 <StatusBadge value={item.severity} />
               </td>
               <td className="whitespace-nowrap px-3 py-2.5 text-[12px] text-foreground">
-                {item.diagnosis?.primary || "—"}
+                {item.diagnosisReview?.state === "approved" ? item.diagnosis.primary : item.hypotheses[0] ? `${item.hypotheses[0].name}?` : "—"}
               </td>
               <td className="num whitespace-nowrap px-3 py-2.5 text-[12px] text-foreground">
-                {item.diagnosis?.confidence ?? item.vision?.confidence ?? 0}%
+                {item.hypotheses[0] && !item.diagnosis?.assigned ? `${item.hypotheses[0].confidence}%` : "—"}
               </td>
               <td className="whitespace-nowrap px-3 py-2.5">
                 <StatusBadge value={item.status} />
@@ -91,6 +92,7 @@ export default function CaseTable({ rows, sortKey, sortDir, onSort }) {
                 <Link
                   to="/cases/$caseId"
                   params={{ caseId: item.id }}
+ search={{}}
                   className="rounded-md border border-border bg-white px-2 py-1 text-[11px] font-medium text-[#12406F] transition-colors hover:border-[#BFD3F2] hover:bg-[#F1F6FD]"
                 >
                   Open case

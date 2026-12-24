@@ -1,53 +1,34 @@
+const parse = (value) => {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date : null;
+};
+
+/** Dates and times are shown in the viewer's own time zone. */
 export function formatDate(value) {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  const d = parse(value);
+  return d ? d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 }
 
 export function formatDateTime(value) {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
-  const date = d.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-  const time = d.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-  });
-  return `${date} · ${time} UTC`;
+  const d = parse(value);
+  return d ? `${formatDate(d)}, ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "—";
 }
 
-export function formatTime(value) {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-  });
+export const formatNumber = (value) => (value === null || value === undefined ? "—" : Number(value).toLocaleString("en-US"));
+
+export const formatPercent = (value, digits = 1) => (value === null || value === undefined ? "—" : `${(value * 100).toFixed(digits)}%`);
+
+/** Calendar day in the viewer's time zone, as the YYYY-MM-DD a date input expects. */
+export function toDateInput(value) {
+  const d = parse(value) ?? new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 }
 
-export function formatNumber(value) {
-  if (value === null || value === undefined || value === "") return "—";
-  return Number(value).toLocaleString("en-US");
-}
+export const fromDateInput = (value) => new Date(`${value}T12:00:00`).toISOString();
 
 export function initials(name = "") {
   return name
-    .replace(/[^A-Za-z .]/g, "")
-    .split(" ")
+    .split(/[ .]+/)
     .filter(Boolean)
     .map((part) => part[0])
     .join("")

@@ -6,16 +6,16 @@ function DonutTooltip({ active, payload }) {
   return (
     <div className="rounded-lg border border-border bg-white px-2.5 py-1.5 shadow-lg">
       <p className="text-[11px] font-semibold text-foreground">{entry.name}</p>
-      <p className="num text-[11px] text-muted-foreground">{entry.value} cases</p>
+      <p className="num text-[11px] text-muted-foreground">{entry.value}</p>
     </div>
   );
 }
 
-export default function CategoryDonut({ data, centerLabel = "Total", unit = "" }) {
+export default function CategoryDonut({ data, centerLabel = "Total" }) {
   const total = data.reduce((sum, item) => sum + item.value, 0);
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-4">
       <div className="relative mx-auto h-[170px] w-[170px] shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -27,6 +27,7 @@ export default function CategoryDonut({ data, centerLabel = "Total", unit = "" }
               outerRadius={78}
               paddingAngle={2}
               stroke="none"
+              isAnimationActive={false}
             >
               {data.map((entry) => (
                 <Cell key={entry.name} fill={entry.color} />
@@ -38,7 +39,6 @@ export default function CategoryDonut({ data, centerLabel = "Total", unit = "" }
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="num font-heading text-[19px] font-semibold leading-none text-foreground">
             {total}
-            {unit}
           </span>
           <span className="mt-1 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
             {centerLabel}
@@ -46,7 +46,7 @@ export default function CategoryDonut({ data, centerLabel = "Total", unit = "" }
         </div>
       </div>
 
-      <ul className="flex-1 space-y-2">
+      <ul className="space-y-2">
         {data.map((item) => (
           <li key={item.name} className="flex items-center gap-2 text-[11.5px]">
             <span className="h-2 w-2 shrink-0 rounded-sm" style={{ background: item.color }} />
